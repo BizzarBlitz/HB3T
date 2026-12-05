@@ -19,11 +19,13 @@ const match = computed((): Match => {
 				id: "al",
 				name: "Al",
 				pool: 1,
+				backers: 1,
 			},
 			{
 				id: "bosh",
 				name: "Bosh",
 				pool: 1,
+				backers: 1,
 			},
 		],
 	}

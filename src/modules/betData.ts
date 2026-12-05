@@ -12,6 +12,7 @@ export type Participant = {
 	id: string
 	name: string // Only for display purposes really
 	pool: number
+	backers: number
 }
 
 export type PlacedBet = {
@@ -73,15 +74,18 @@ async function getScheduledMatches() {
 					participants.push({
 						id: participant.id,
 						name: participant.name,
-						pool: match.pool[participant.id]!,
+						pool: match.pool[participant.id] ?? 100,
+						backers: match.pool_bettors[participant.id] ?? 1,
 					})
 				})
 
+				// Basically legacy code now that season 4 is over
 				if (match.match_type === "Boss Battle") {
 					participants.push({
 						id: "boss",
 						name: match.boss_name,
 						pool: match.pool.boss!,
+						backers: match.pool_bettors.boss ?? 1, // Unsure if this is correct but it won't matter until boss battles come back
 					})
 				}
 
