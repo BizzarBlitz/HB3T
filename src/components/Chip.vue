@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineProps<{
 	amount: number
-	chipText: string
+	chipLabel?: string // "label" attribute name is taken
 	color0: string
 	color1: string
 }>()
@@ -21,7 +21,7 @@ function playChipSound() {
 		class="chip aspect-square leading-none"
 		:style="`--color-0: ${color0}; --color-1: ${color1}`"
 	>
-		<span v-if="chipText != 'all in'">{{ chipText }}</span>
+		<span v-if="chipLabel !== 'ALL IN'">{{ chipLabel ?? amount.toLocaleString() }}</span>
 		<span v-else>ALL<br />IN</span>
 	</button>
 </template>

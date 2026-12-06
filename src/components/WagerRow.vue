@@ -11,6 +11,21 @@ defineProps<{
 	total: number
 }>()
 
+const CHIP_VALUES = {
+	base: [10, 50, 100, 500], // Vanilla website values
+	large: [10, 100, 1000, 10000], // Default extension values
+	percentage: [5e-2, 10e-2, 20e-2, 25e-2], // Percentage values
+	percentageLarge: [10e-2, 20e-2, 25e-2, 50e-2], // Larger percentage values
+}
+
+const CHIP_COLORS: [string, string][] = [
+	["#5a8bf0", "#2a4f9c"],
+	["#e05c5c", "#8f2323"],
+	["#3fc478", "#146834"],
+	["#ffd35c", "#a06a10"],
+]
+const ALL_IN_CHIP_COLORS: [string, string] = ["#3a3a3a", "#0a0a0a"]
+
 const wager = defineModel<number>({
 	default: 0,
 })
@@ -19,98 +34,50 @@ const emit = defineEmits<{
 	payoutInfoUpdated: [payoutInfo: PayoutInfo]
 }>()
 
-const coinAmountString = computed(() => {
+const userCoins = computed(() => {
 	const coinText = document.querySelector("#hbb-pw-coins")?.textContent // "XX,XXX coins"
-	if (!coinText) return // Profile widget doesn't exist for some reason
+	if (!coinText) return 0 // Profile widget doesn't exist for some reason
 
-	return coinText.replaceAll(/\D/g, "") // Remove commas and decimals (for europeans)
+	const coinAmount = parseInt(coinText.replaceAll(/\D/g, "")) // Remove non-numbers from text
+	return isNaN(coinAmount) ? 0 : coinAmount
 })
-
-const coinAmount = computed(() => {
-	if (!coinAmountString.value) return 0 // missing widget again
-	return parseInt(coinAmountString.value)
-})
-
-
 
 const useLargerChipValues = useStoredValue("local:setting-larger-chip-values", true)
-const usePercentage = useStoredValue("local:setting-percentage-wagers", false)
-
-const chipPercentages = computed(() => {
-	const largeChips = useLargerChipValues.isLoading.value || useLargerChipValues.state.value
-	const multiplicationFactor = largeChips ? 2 : 1
-
-	return [
-	0.05 * multiplicationFactor, 
-	0.1 * multiplicationFactor, 
-	0.2 * multiplicationFactor, 
-	0.25 * multiplicationFactor
-	]
-})
+const usePercentage = useStoredValue("local:setting-percentage-chips", false)
 
 const chipValues = computed(() => {
 	const largeChips = useLargerChipValues.isLoading.value || useLargerChipValues.state.value
 	const percentageChips = usePercentage.isLoading.value || usePercentage.state.value
 
 	if (percentageChips) {
-		const [percentOne, percentTwo, percentThree, percentFour] = chipPercentages.value
-		if (!percentOne || !percentTwo || !percentThree || !percentFour) return [0,0,0,0] // shut up compiler
-		
-		return [
-		Math.round(percentOne * coinAmount.value), 
-		Math.round(percentTwo * coinAmount.value), 
-		Math.round(percentThree * coinAmount.value), 
-		Math.round(percentFour * coinAmount.value)
-		]
+		const percentages = largeChips ? CHIP_VALUES.percentageLarge : CHIP_VALUES.percentage
+		return percentages.map((percentage) => Math.round(percentage * userCoins.value))
 	}
 
-	if (largeChips) {
-		return [10, 100, 1000, 10000]
-	} else {
-		return [10, 50, 100, 500]
-	}
+	return largeChips ? CHIP_VALUES.large : CHIP_VALUES.base
 })
 
-const chipTexts = computed(() => {
-	const [first, second, third, fourth] = chipValues.value
-	if (!first || !second || !third || !fourth) return ["", "", "", "", "", "all in"]
+const chipLabels = computed(() => {
+	return chipValues.value.map((chipValue) => {
+		// Percentage value
+		if (usePercentage.isLoading.value || usePercentage.state.value) {
+			return `${Math.round((chipValue / userCoins.value) * 100)}%`
+		}
 
-	if (usePercentage.isLoading.value || usePercentage.state.value) {
-		const [percentOne, percentTwo, percentThree, percentFour] = chipPercentages.value
-		if (!percentOne || !percentTwo || !percentThree || !percentFour) return ["", "", "", "", "", "all in"]
+		// Regular value
+		if (chipValue >= 1) {
+			return chipValue.toLocaleString()
+		}
 
-		return [
-			`${percentOne * 100}%`,
-			`${percentTwo * 100}%`,
-			`${percentThree * 100}%`,
-			`${percentFour * 100}%`,
-			"all in"
-		]
-	}
-
-	return [
-		first.toLocaleString(),
-		second.toLocaleString(),
-		third.toLocaleString(),
-		fourth.toLocaleString(),
-		"all in"
-	]
+		// Custom value (-1)
+		return "ALL IN"
+	})
 })
-
-const chipColors = [
-	["#5a8bf0", "#2a4f9c"],
-	["#e05c5c", "#8f2323"],
-	["#3fc478", "#146834"],
-	["#ffd35c", "#a06a10"],
-]
 
 const wagerInput = ref("")
 watch(wagerInput, (newInput) => {
-	if (Number.isNaN(parseInt(newInput))) {
-		wager.value = 0
-	} else {
-		wager.value = parseInt(newInput)
-	}
+	const wagerNumber = parseInt(newInput)
+	wager.value = isNaN(wagerNumber) ? 0 : wagerNumber
 })
 
 watch(wager, (value, previous) => {
@@ -138,11 +105,7 @@ function incrementWager(amount: number) {
 }
 
 function goAllIn() {
-	const coinText = document.querySelector("#hbb-pw-coins")?.textContent // "XX,XXX coins"
-	if (!coinText) return // Profile widget doesn't exist for some reason
-
-	const coins = coinText.replaceAll(/\D/g, "") // Remove commas and decimals (for europeans)
-	wagerInput.value = coins
+	wagerInput.value = userCoins.value.toString()
 }
 </script>
 
@@ -151,18 +114,18 @@ function goAllIn() {
 		<Chip
 			v-for="(value, i) in chipValues"
 			:amount="value"
-			:chipText="chipTexts[i] || value.toString()/* fallback to chip value to shut up compiler */" 
-			:color0="chipColors[i]![0]!"
-			:color1="chipColors[i]![1]!"
+			:chipLabel="chipLabels[i]"
+			:color0="CHIP_COLORS[i]?.[0] ?? CHIP_COLORS[0]![0]"
+			:color1="CHIP_COLORS[i]?.[1] ?? CHIP_COLORS[0]![1]"
 			@click="incrementWager(value)"
 		/>
 		<Chip
 			:amount="-1"
-			:chipText="'all in'"
-			color0="#3a3a3a"
-			color1="#0a0a0a"
+			chipLabel="ALL IN"
+			:color0="ALL_IN_CHIP_COLORS[0]"
+			:color1="ALL_IN_CHIP_COLORS[1]"
 			@click="incrementWager(-1)"
-			style="color: var(--color-amber-300); /* Class gets overridden */"
+			style="color: var(--color-amber-300); /* Tailwind class gets overridden */"
 		/>
 		<input
 			type="text"
