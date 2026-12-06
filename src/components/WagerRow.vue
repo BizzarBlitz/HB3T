@@ -19,13 +19,82 @@ const emit = defineEmits<{
 	payoutInfoUpdated: [payoutInfo: PayoutInfo]
 }>()
 
+const coinAmountString = computed(() => {
+	const coinText = document.querySelector("#hbb-pw-coins")?.textContent // "XX,XXX coins"
+	if (!coinText) return // Profile widget doesn't exist for some reason
+
+	return coinText.replaceAll(/\D/g, "") // Remove commas and decimals (for europeans)
+})
+
+const coinAmount = computed(() => {
+	if (!coinAmountString.value) return 0 // missing widget again
+	return parseInt(coinAmountString.value)
+})
+
+
+
 const useLargerChipValues = useStoredValue("local:setting-larger-chip-values", true)
+const usePercentage = useStoredValue("local:setting-percentage-wagers", false)
+
+const chipPercentages = computed(() => {
+	const largeChips = useLargerChipValues.isLoading.value || useLargerChipValues.state.value
+	const multiplicationFactor = largeChips ? 2 : 1
+
+	return [
+	0.05 * multiplicationFactor, 
+	0.1 * multiplicationFactor, 
+	0.2 * multiplicationFactor, 
+	0.25 * multiplicationFactor
+	]
+})
+
 const chipValues = computed(() => {
-	if (useLargerChipValues.isLoading.value || useLargerChipValues.state.value) {
+	const largeChips = useLargerChipValues.isLoading.value || useLargerChipValues.state.value
+	const percentageChips = usePercentage.isLoading.value || usePercentage.state.value
+
+	if (percentageChips) {
+		const [percentOne, percentTwo, percentThree, percentFour] = chipPercentages.value
+		if (!percentOne || !percentTwo || !percentThree || !percentFour) return [0,0,0,0] // shut up compiler
+		
+		return [
+		Math.round(percentOne * coinAmount.value), 
+		Math.round(percentTwo * coinAmount.value), 
+		Math.round(percentThree * coinAmount.value), 
+		Math.round(percentFour * coinAmount.value)
+		]
+	}
+
+	if (largeChips) {
 		return [10, 100, 1000, 10000]
 	} else {
 		return [10, 50, 100, 500]
 	}
+})
+
+const chipTexts = computed(() => {
+	const [first, second, third, fourth] = chipValues.value
+	if (!first || !second || !third || !fourth) return ["", "", "", "", "", "all in"]
+
+	if (usePercentage.isLoading.value || usePercentage.state.value) {
+		const [percentOne, percentTwo, percentThree, percentFour] = chipPercentages.value
+		if (!percentOne || !percentTwo || !percentThree || !percentFour) return ["", "", "", "", "", "all in"]
+
+		return [
+			`${percentOne * 100}%`,
+			`${percentTwo * 100}%`,
+			`${percentThree * 100}%`,
+			`${percentFour * 100}%`,
+			"all in"
+		]
+	}
+
+	return [
+		first.toLocaleString(),
+		second.toLocaleString(),
+		third.toLocaleString(),
+		fourth.toLocaleString(),
+		"all in"
+	]
 })
 
 const chipColors = [
@@ -82,12 +151,14 @@ function goAllIn() {
 		<Chip
 			v-for="(value, i) in chipValues"
 			:amount="value"
+			:chipText="chipTexts[i] || value.toString()/* fallback to chip value to shut up compiler */" 
 			:color0="chipColors[i]![0]!"
 			:color1="chipColors[i]![1]!"
 			@click="incrementWager(value)"
 		/>
 		<Chip
 			:amount="-1"
+			:chipText="'all in'"
 			color0="#3a3a3a"
 			color1="#0a0a0a"
 			@click="incrementWager(-1)"
