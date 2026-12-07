@@ -51,11 +51,6 @@ watch(
 			addSelectButtonClickListener(button, () => {
 				selectedParticipantId.value = participantId
 			})
-
-			// // Set onclick property to override previous handler and prevent event stacking
-			// button.onclick = () => {
-			//
-			// }
 		}
 	},
 	{immediate: true},

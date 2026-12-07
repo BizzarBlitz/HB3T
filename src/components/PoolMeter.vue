@@ -11,15 +11,17 @@ const props = defineProps<{
 }>()
 
 const selectedParticipantId = defineModel<string>()
-
-const largeWager = computed(() => isLargeWager(wager.value, placedBet.value))
-
 const selectedParticipantIndex = computed(() => {
 	const index = props.match.participants.findIndex((participant) => participant.id === props.selectedParticipant?.id)
 	if (index === -1) {
 		return undefined
 	} else {
 		return index
+	}
+})
+const placedBetParticipantIndex = computed(() => {
+	if (placedBet.value) {
+		return props.match.participants.findIndex((participant) => participant.id === placedBet.value?.participantId)
 	}
 })
 
@@ -38,6 +40,11 @@ const total = computed(() => {
 
 const placedBet = computed(() => {
 	return betData.placedBets.find((bet) => bet.matchId === props.match.id)
+})
+const largeWager = computed(() => isLargeWager(wager.value, placedBet.value))
+
+watchEffect(() => {
+	console.log(selectedParticipantIndex.value, placedBet.value)
 })
 
 const wager = ref(0)
@@ -75,12 +82,16 @@ function setMidpointWager() {
 		▼
 	</button>
 	<Meter
-		:values="match.participants.map((participant) => participant.pool)"
+		:values="
+			match.participants.map((participant) =>
+				placedBet?.participantId === participant.id ? participant.pool - placedBet.wager : participant.pool,
+			)
+		"
 		:added="
-			selectedParticipantIndex !== undefined
+			selectedParticipantIndex !== undefined || placedBetParticipantIndex !== undefined
 				? {
-						index: selectedParticipantIndex,
-						value: wager,
+						index: selectedParticipantIndex ?? placedBetParticipantIndex ?? 0,
+						value: placedBet?.wager ?? wager,
 					}
 				: undefined
 		"
@@ -90,10 +101,10 @@ function setMidpointWager() {
 	<Meter
 		:values="match.participants.map((participant) => participant.backers)"
 		:added="
-			selectedParticipantIndex !== undefined
+			selectedParticipantIndex !== undefined || placedBetParticipantIndex !== undefined
 				? {
-						index: selectedParticipantIndex,
-						value: wager === 0 ? 0 : 1, // Only show if wager is above 0 coins
+						index: selectedParticipantIndex ?? placedBetParticipantIndex ?? 0,
+						value: (placedBet?.wager ?? wager) === 0 ? 0 : 1, // Only show if wager is above 0 coins
 					}
 				: undefined
 		"
