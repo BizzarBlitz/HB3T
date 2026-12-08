@@ -1,4 +1,5 @@
 import "@/assets/tailwind.css"
+import rawCss from "./betParlor.css?inline"
 import StatView from "@/components/StatView.vue"
 import Watermark from "@/components/Watermark.vue"
 import {refreshBetData, waitForBetDataLoad, waitingOnUiRefresh} from "@/modules/betData"
@@ -6,6 +7,7 @@ import injectRefreshButton from "./injectRefreshButton"
 import pollMatchData from "./pollMatchData"
 import watchForChildren from "@/modules/watchForChildren.ts"
 import type {ContentScriptContext} from "#imports"
+import useStoredValue from "@/modules/composables/useStoredValue"
 
 function onMatchCardAdded(ctx: ContentScriptContext) {
 	return async (matchCard: Element) => {
@@ -79,6 +81,19 @@ export default defineContentScript({
 	allFrames: true,
 
 	main(ctx) {
+		if (window !== window.top) {
+			const style = document.createElement("style")
+			style.textContent = rawCss
+			document.head.appendChild(style)
+		}
+
+		storage.getItem("local:setting-zen-mode").then((zenEnabled) => {
+			window.document.documentElement.style.setProperty("--hb3t-zen", zenEnabled === true ? "true" : "false")
+		})
+		storage.watch("local:setting-zen-mode", (zenEnabled) => {
+			window.document.documentElement.style.setProperty("--hb3t-zen", zenEnabled === true ? "true" : "false")
+		})
+
 		const openMatches = document.body.querySelector("#open-matches-list")
 		watchForChildren(openMatches!, ".match-card", onMatchCardAdded(ctx))
 		pollMatchData()

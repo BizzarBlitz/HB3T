@@ -76,7 +76,7 @@ function setMidpointWager() {
 	<button
 		title="Set wager to midpoint"
 		@click="setMidpointWager()"
-		class="cursor-ball-pointer absolute left-1/2 h-min w-[20px] -translate-x-1/2 -translate-y-[calc(100%+2px)] text-center text-[#f0c94a] select-none hover:text-white"
+		class="zen:hidden cursor-ball-pointer absolute left-1/2 h-min w-[20px] -translate-x-1/2 -translate-y-[calc(100%+2px)] text-center text-[#f0c94a] select-none hover:text-white"
 		style="text-box-edge: cap alphabetic; text-box-trim: trim-both"
 	>
 		▼
@@ -96,7 +96,7 @@ function setMidpointWager() {
 				: undefined
 		"
 		:recolor-added="largeWager"
-		class="h-8"
+		class="zen:hidden h-8"
 	/>
 	<Meter
 		:values="match.participants.map((participant) => participant.backers)"
@@ -110,7 +110,7 @@ function setMidpointWager() {
 		"
 		:recolor-added="largeWager"
 		stripe-width="2px"
-		class="mt-0.5 h-4 text-sm"
+		class="zen:hidden mt-0.5 h-4 text-sm"
 	/>
 	<WagerRow
 		v-if="!placedBet"

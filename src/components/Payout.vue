@@ -51,7 +51,7 @@ watch(profit, (newProfit) => {
 </script>
 
 <template>
-	<table v-show="selectedParticipant !== undefined" class="min-h-18" :class="leftAlign ? 'ml-0' : 'ml-auto'">
+	<table v-show="selectedParticipant !== undefined" class="zen:hidden min-h-18" :class="leftAlign ? 'ml-0' : 'ml-auto'">
 		<tbody>
 			<tr :class="largeWager ? 'text-gold' : 'text-cash'">
 				<th scope="row" class="pr-2" :class="leftAlign ? 'text-left' : 'text-right'">Profit</th>
@@ -67,5 +67,5 @@ watch(profit, (newProfit) => {
 			</tr>
 		</tbody>
 	</table>
-	<div v-show="selectedParticipant === undefined" class="ml-1 w-fit">Pick a side to see profit margins</div>
+	<div v-show="selectedParticipant === undefined" class="zen:hidden ml-1 w-fit">Pick a side to see profit margins</div>
 </template>

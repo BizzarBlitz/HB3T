@@ -21,27 +21,6 @@ export default defineConfig({
 			},
 		},
 	},
-
-	hooks: {
-		// https://wxt.dev/guide/essentials/content-scripts#css
-		"build:manifestGenerated": (wxt, manifest) => {
-			manifest.content_scripts ??= []
-
-			const contentScript = manifest.content_scripts.find((script) => {
-				return script.matches?.includes("*://*.hamsballbattles.com/bet")
-			})
-
-			if (contentScript) {
-				contentScript.css = ["betParlor.css"]
-			} else {
-				manifest.content_scripts.push({
-					matches: ["*://*.hamsballbattles.com/bet"],
-					css: ["betParlor.css"],
-				})
-			}
-		},
-	},
-
 	vite: () => ({
 		plugins: [tailwindcss()],
 	}),

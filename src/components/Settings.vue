@@ -6,6 +6,7 @@ const settings = reactive({
 	"Larger chip values": useStoredValue("local:setting-larger-chip-values", true),
 	"Percentage chip values": useStoredValue("local:setting-percentage-chips", false),
 	"Chips override wager": useStoredValue("local:setting-chip-override", false),
+	"Zen mode": useStoredValue("local:setting-zen-mode", false),
 	"Send daily wheel notifications": useStoredValue("local:setting-wheel-notifications", true),
 })
 </script>

@@ -1,0 +1,35 @@
+/* Hide expected payout text here since we can't do that within our UI */
+.expected-payout {
+	display: none !important; /* Use !important to override inline style */
+}
+
+@container style(--hb3t-zen: true) {
+	& .neon-letter:nth-child(n + 4):nth-child(-n + 6) {
+		font-size: 0;
+		color: #9c44f0;
+		text-shadow:
+			0 0 3px rgba(255, 255, 255, 0.55),
+			0 0 8px rgba(255, 255, 255, 0.3),
+			0 0 14px hsla(276, 73%, 55%, 0.6),
+			0 0 26px hsla(273, 73%, 55%, 0.467),
+			0 0 46px hsla(270, 73%, 45%, 0.333);
+	}
+	& .neon-letter:nth-child(n + 4):nth-child(-n + 6)::after {
+		font-size: 52px;
+	}
+	& .neon-letter:nth-child(4)::after {
+		content: "Z";
+	}
+	& .neon-letter:nth-child(5)::after {
+		content: "E";
+	}
+	& .neon-letter:nth-child(6)::after {
+		content: "N";
+	}
+
+	& .expected-payout,
+	.odds-readout,
+	.odds-sub {
+		display: none !important;
+	}
+}

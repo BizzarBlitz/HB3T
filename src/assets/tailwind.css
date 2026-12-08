@@ -10,3 +10,9 @@
 	--font-sans-bold: "Arial Black", "Impact", sans-serif;
 	--font-serif: "Times New Roman", Times, serif;
 }
+
+@custom-variant zen {
+	@container style(--hb3t-zen: true) {
+		@slot;
+	}
+}
