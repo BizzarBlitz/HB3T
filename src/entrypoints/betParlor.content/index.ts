@@ -8,6 +8,7 @@ import pollMatchData from "./pollMatchData"
 import watchForChildren from "@/modules/watchForChildren.ts"
 import type {ContentScriptContext} from "#imports"
 import useStoredValue from "@/modules/composables/useStoredValue"
+import sortRecentlyCompleted from "./sortRecentlyCompleted"
 
 function onMatchCardAdded(ctx: ContentScriptContext) {
 	return async (matchCard: Element) => {
@@ -96,6 +97,7 @@ export default defineContentScript({
 
 		const openMatches = document.body.querySelector("#open-matches-list")
 		watchForChildren(openMatches!, ".match-card", onMatchCardAdded(ctx))
+		sortRecentlyCompleted()
 		pollMatchData()
 		injectRefreshButton(ctx)
 	},

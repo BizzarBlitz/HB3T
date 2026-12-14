@@ -43,10 +43,6 @@ const placedBet = computed(() => {
 })
 const largeWager = computed(() => isLargeWager(wager.value, placedBet.value))
 
-watchEffect(() => {
-	console.log(selectedParticipantIndex.value, placedBet.value)
-})
-
 const wager = ref(0)
 const payoutInfo = ref({
 	pool: 1,
